@@ -1,0 +1,18 @@
+## Visual Studio
+.vs/
+*.user
+*.suo
+
+## Build results
+bin/
+obj/
+out/
+
+## ASP.NET Core
+*.db
+*.log
+*.cache
+
+## Other
+*.DS_Store
+Thumbs.db

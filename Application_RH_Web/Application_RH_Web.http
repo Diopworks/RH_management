@@ -1,0 +1,6 @@
+@Application_RH_Web_HostAddress = http://localhost:5054
+
+GET {{Application_RH_Web_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
