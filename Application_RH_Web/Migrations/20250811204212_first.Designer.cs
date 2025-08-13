@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Application_RH_Web.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20250806174557_initialMigration")]
-    partial class initialMigration
+    [Migration("20250811204212_first")]
+    partial class first
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -27,33 +27,34 @@ namespace Application_RH_Web.Migrations
 
             modelBuilder.Entity("Application_RH_Web.Models.Departement", b =>
                 {
-                    b.Property<int>("id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("ManagerId")
                         .HasColumnType("integer");
 
-                    b.Property<string>("nom_departement")
+                    b.Property<string>("Nom")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.HasKey("id");
+                    b.HasKey("Id");
 
-                    b.HasIndex("ManagerId");
+                    b.HasIndex("ManagerId")
+                        .IsUnique();
 
                     b.ToTable("Departements");
                 });
 
             modelBuilder.Entity("Application_RH_Web.Models.Tache", b =>
                 {
-                    b.Property<int>("id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("DateDebut")
                         .HasColumnType("timestamp with time zone");
@@ -61,22 +62,21 @@ namespace Application_RH_Web.Migrations
                     b.Property<DateTime>("DateFin")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<int>("EmployeId")
                         .HasColumnType("integer");
 
-                    b.Property<string>("description")
+                    b.Property<int>("Etat")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Titre")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("etat")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("titre")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("id");
+                    b.HasKey("Id");
 
                     b.HasIndex("EmployeId");
 
@@ -85,44 +85,46 @@ namespace Application_RH_Web.Migrations
 
             modelBuilder.Entity("Application_RH_Web.Models.Utilisateur", b =>
                 {
-                    b.Property<int>("id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Discriminator")
-                        .IsRequired()
-                        .HasMaxLength(13)
-                        .HasColumnType("character varying(13)");
+                    b.Property<DateTime>("DateCreation")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("email")
+                    b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("nom")
+                    b.Property<string>("Nom")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("password")
+                    b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("prenom")
+                    b.Property<string>("Prenom")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("role")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
 
-                    b.HasKey("id");
+                    b.HasKey("Id");
 
-                    b.ToTable("Utilisateurs");
+                    b.ToTable("Utilisateurs", (string)null);
 
-                    b.HasDiscriminator().HasValue("Utilisateur");
+                    b.UseTptMappingStrategy();
+                });
 
-                    b.UseTphMappingStrategy();
+            modelBuilder.Entity("Application_RH_Web.Models.Admin", b =>
+                {
+                    b.HasBaseType("Application_RH_Web.Models.Utilisateur");
+
+                    b.ToTable("Admins", (string)null);
                 });
 
             modelBuilder.Entity("Application_RH_Web.Models.Employe", b =>
@@ -135,6 +137,9 @@ namespace Application_RH_Web.Migrations
                     b.Property<int>("DepartementId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("ManagerId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Poste")
                         .IsRequired()
                         .HasColumnType("text");
@@ -144,14 +149,26 @@ namespace Application_RH_Web.Migrations
 
                     b.HasIndex("DepartementId");
 
-                    b.HasDiscriminator().HasValue("Employe");
+                    b.HasIndex("ManagerId");
+
+                    b.ToTable("Employes", (string)null);
+                });
+
+            modelBuilder.Entity("Application_RH_Web.Models.Manager", b =>
+                {
+                    b.HasBaseType("Application_RH_Web.Models.Utilisateur");
+
+                    b.Property<int>("DepartementId")
+                        .HasColumnType("integer");
+
+                    b.ToTable("Managers", (string)null);
                 });
 
             modelBuilder.Entity("Application_RH_Web.Models.Departement", b =>
                 {
-                    b.HasOne("Application_RH_Web.Models.Utilisateur", "Manager")
-                        .WithMany()
-                        .HasForeignKey("ManagerId")
+                    b.HasOne("Application_RH_Web.Models.Manager", "Manager")
+                        .WithOne("Departement")
+                        .HasForeignKey("Application_RH_Web.Models.Departement", "ManagerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -169,6 +186,15 @@ namespace Application_RH_Web.Migrations
                     b.Navigation("Employe");
                 });
 
+            modelBuilder.Entity("Application_RH_Web.Models.Admin", b =>
+                {
+                    b.HasOne("Application_RH_Web.Models.Utilisateur", null)
+                        .WithOne()
+                        .HasForeignKey("Application_RH_Web.Models.Admin", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Application_RH_Web.Models.Employe", b =>
                 {
                     b.HasOne("Application_RH_Web.Models.Departement", "Departement")
@@ -177,7 +203,30 @@ namespace Application_RH_Web.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Application_RH_Web.Models.Utilisateur", null)
+                        .WithOne()
+                        .HasForeignKey("Application_RH_Web.Models.Employe", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Application_RH_Web.Models.Manager", "Manager")
+                        .WithMany("Employes")
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Departement");
+
+                    b.Navigation("Manager");
+                });
+
+            modelBuilder.Entity("Application_RH_Web.Models.Manager", b =>
+                {
+                    b.HasOne("Application_RH_Web.Models.Utilisateur", null)
+                        .WithOne()
+                        .HasForeignKey("Application_RH_Web.Models.Manager", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Application_RH_Web.Models.Departement", b =>
@@ -188,6 +237,14 @@ namespace Application_RH_Web.Migrations
             modelBuilder.Entity("Application_RH_Web.Models.Employe", b =>
                 {
                     b.Navigation("Taches");
+                });
+
+            modelBuilder.Entity("Application_RH_Web.Models.Manager", b =>
+                {
+                    b.Navigation("Departement")
+                        .IsRequired();
+
+                    b.Navigation("Employes");
                 });
 #pragma warning restore 612, 618
         }

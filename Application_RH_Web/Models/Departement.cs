@@ -2,16 +2,14 @@
 {
     public class Departement
     {
-        public int id { get; set; }
-        
-        public string nom_departement { get; set; }
+        public int Id { get; set; }
+        public string Nom { get; set; } = string.Empty;
 
-        // Responsable du département (User avec rôle MANAGER)
+        // Relation 1-1 : Un manager gère un seul département
         public int ManagerId { get; set; }
-        public Utilisateur Manager { get; set; }
+        public Manager Manager { get; set; }
 
- 
+        // Relation 1-N : Un département a plusieurs employés
         public ICollection<Employe> Employes { get; set; }
-
     }
 }
